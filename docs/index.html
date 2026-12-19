@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mindmap-skill — 把大纲，画成一页好图</title>
+<meta name="description" content="从大纲生成思维导图：矢量 SVG、高清 PNG、原生可编辑 PPTX、离线 HTML。6 套配色 × 5 种风格 × 4 种布局。">
+<meta property="og:title" content="mindmap-skill — 把大纲，画成一页好图">
+<meta property="og:description" content="Outline → SVG · PNG · editable PPTX · HTML. 6 themes × 5 styles × 4 layouts.">
+<meta property="og:image" content="social-preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314161A'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23F7F4EE'/%3E%3Cpath d='M16 16L6 9M16 16L26 9M16 16L6 23M16 16L26 23' stroke='%23F7F4EE' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F7F4EE; --panel:#FFFDF9; --ink:#14161A; --ink-2:#3A3E46; --muted:#6F737C;
+    --line:#E3DDD1; --accent:#2E7359; --accent-soft:#E4EFE9;
+    --serif:"Songti SC","STSong","Noto Serif SC","SimSun",Georgia,"Times New Roman",serif;
+    --sans:"Inter","Helvetica Neue","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --shadow:0 26px 60px rgba(28,24,18,.14),0 4px 12px rgba(28,24,18,.06);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;
+       -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(247,244,238,.86);backdrop-filter:blur(14px);
+          border-bottom:1px solid rgba(227,221,209,.7)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+  .brand svg{width:24px;height:24px}
+  .nav{display:flex;gap:26px;font-size:14px;color:var(--ink-2)}
+  .nav a:hover{color:var(--accent)}
+  .nav .gh{color:var(--accent);font-weight:600}
+
+  header.hero{padding:84px 0 26px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:-40% 10% auto;height:520px;border-radius:50%;
+      background:radial-gradient(closest-side,rgba(46,115,89,.10),transparent 72%);pointer-events:none}
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(40px,6.4vw,76px);line-height:1.08;
+     letter-spacing:-.015em;margin:18px auto 0;max-width:16ch}
+  .hero .sub{font-size:clamp(16px,1.8vw,19px);color:var(--muted);max-width:56ch;margin:22px auto 0}
+  .hero .sub b{color:var(--ink-2);font-weight:600}
+  .hero .en{font-size:13px;letter-spacing:.06em;color:var(--muted);margin-top:12px}
+  .cta{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:34px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:12px 22px;border-radius:999px;font-size:15px;
+       font-weight:600;border:1px solid var(--ink);transition:transform .15s ease,background .15s ease,color .15s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.primary:hover{background:#000}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .btn svg{width:17px;height:17px}
+  .pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px;font-size:13px;color:var(--ink-2)}
+  .pills span{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.55)}
+
+  .hero-shot{margin:54px auto 0;max-width:1040px;position:relative}
+  .hero-shot img{height:auto;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(20,22,26,.08)}
+  .hero-shot .cap{font-size:12.5px;color:var(--muted);margin-top:14px}
+
+  section{padding:86px 0 0}
+  .sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+  .sec-num{font-family:var(--serif);color:var(--accent);font-size:15px;letter-spacing:.08em}
+  h2{font-family:var(--serif);font-size:clamp(28px,3.4vw,40px);line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+  .sec-sub{color:var(--muted);font-size:15.5px;max-width:62ch;margin:8px 0 0}
+  .rule{height:1px;background:var(--line);margin:22px 0 30px}
+
+  /* interactive stage */
+  .stage-wrap{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 40px rgba(28,24,18,.07)}
+  .stage{position:relative;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+  .stage img{width:100%;height:auto;aspect-ratio:2200/1237;object-fit:cover}
+  .stage-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+             padding:14px 6px 2px;font-size:13px;color:var(--muted)}
+  .stage-cap b{color:var(--ink);font-weight:600}
+  .controls{margin-top:22px;display:grid;gap:14px}
+  .row{display:flex;align-items:flex-start;gap:14px}
+  .row .lbl{flex:0 0 52px;font-size:12px;letter-spacing:.12em;color:var(--muted);padding-top:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-family:inherit;
+        font-size:13.5px;padding:7px 15px;border-radius:999px;cursor:pointer;transition:all .15s ease;display:inline-flex;align-items:center;gap:7px}
+  .chip:hover{border-color:#b9b2a3}
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+  .chip.active .dot{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+
+  /* grids */
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+        transition:transform .18s ease,box-shadow .18s ease;cursor:zoom-in}
+  .card:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(28,24,18,.10)}
+  .card img{width:100%;height:auto;aspect-ratio:2200/1237;object-fit:cover;border-bottom:1px solid var(--line)}
+  .card .meta{padding:12px 14px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .card .name{font-weight:600;font-size:14px}
+  .card .note{font-size:12px;color:var(--muted)}
+  .card .swatch{width:12px;height:12px;border-radius:50%;flex:0 0 12px;border:1px solid rgba(0,0,0,.12)}
+  .theme-meta{display:flex;align-items:center;gap:8px;padding:12px 14px 14px}
+
+  /* showcase */
+  .show-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .show-grid .card img{aspect-ratio:auto}
+
+  /* code */
+  .install-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start}
+  .code-card{background:#14161A;color:#EDEAE3;border-radius:16px;padding:18px 18px 14px;overflow:hidden;position:relative}
+  .code-card .tabrow{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;letter-spacing:.12em;
+                     text-transform:uppercase;color:#8E938F;margin-bottom:10px}
+  .code-card .copy{appearance:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+                   color:#DDE2DC;font-family:inherit;font-size:11.5px;padding:4px 10px;border-radius:8px;cursor:pointer}
+  .code-card .copy:hover{background:rgba(255,255,255,.16)}
+  pre{margin:0;font-family:var(--mono);font-size:12.8px;line-height:1.72;white-space:pre-wrap;word-break:break-word}
+  pre .c{color:#8E938F}
+  pre .k{color:#9AD1B3}
+  .steps{display:grid;gap:16px}
+  .step{display:flex;gap:14px;align-items:flex-start}
+  .step .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+           display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:2px}
+  .step h3{margin:0 0 3px;font-size:15px}
+  .step p{margin:0;font-size:13.5px;color:var(--muted)}
+  .step code{font-family:var(--mono);font-size:12.5px;background:#EFEAE0;color:#333;padding:1.5px 6px;border-radius:6px}
+
+  footer{margin-top:96px;border-top:1px solid var(--line);padding:34px 0 46px;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  footer a:hover{color:var(--accent)}
+
+  /* lightbox */
+  .lb{position:fixed;inset:0;background:rgba(12,13,15,.9);display:none;align-items:center;justify-content:center;
+      z-index:100;padding:34px;cursor:zoom-out}
+  .lb.open{display:flex}
+  .lb img{max-width:96vw;max-height:88vh;border-radius:10px;box-shadow:0 30px 90px rgba(0,0,0,.5);cursor:default}
+  .lb .x{position:absolute;top:22px;right:26px;color:#fff;font-size:30px;line-height:1;cursor:pointer;opacity:.75}
+  .lb .x:hover{opacity:1}
+
+  @media (max-width:900px){
+    .grid-4{grid-template-columns:repeat(2,1fr)}
+    .grid-3{grid-template-columns:repeat(2,1fr)}
+    .install-grid{grid-template-columns:1fr}
+    .nav{gap:16px}
+    .nav .hide-sm{display:none}
+  }
+  @media (max-width:600px){
+    .wrap{padding:0 18px}
+    header.hero{padding-top:56px}
+    section{padding-top:64px}
+    .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+    .show-grid{grid-template-columns:1fr}
+    .row{flex-direction:column;gap:6px}
+    .row .lbl{padding-top:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#14161A"/><circle cx="16" cy="16" r="4" fill="#F7F4EE"/><path d="M16 16L6 9M16 16L26 9M16 16L6 23M16 16L26 23" stroke="#F7F4EE" stroke-width="2"/></svg>
+      mindmap-skill
+    </a>
+    <nav class="nav">
+      <a class="hide-sm" href="#styles">风格</a>
+      <a class="hide-sm" href="#layouts">布局</a>
+      <a class="hide-sm" href="#themes">配色</a>
+      <a class="hide-sm" href="#install">安装</a>
+      <a class="gh" href="https://github.com/nofortnight/mindmap-skill" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Mindmap Skill · Open Source · MIT</div>
+    <h1>把大纲，<br>画成一页好图。</h1>
+    <p class="sub">一份大纲，<b>一次排版、四路输出</b>：矢量 SVG、高清 PNG、<b>原生可编辑 PPTX</b>（每个节点都是真形状）、离线交互 HTML。</p>
+    <p class="en">Outline → SVG · PNG · editable PPTX · HTML　|　Pure local, deterministic, no network.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/nofortnight/mindmap-skill" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2.9-.3 1.9-.4 2.9-.4s2 .1 2.9.4c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.7-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+        GitHub 仓库
+      </a>
+      <a class="btn ghost" href="#install">安装与使用</a>
+    </div>
+    <div class="pills">
+      <span>6 套配色</span><span>5 种风格</span><span>4 种布局</span><span>4 种输出格式</span><span>仅依赖 Pillow + python-pptx</span>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="hero-shot">
+      <img src="demo/styles.gif" alt="同一份大纲，五种视觉风格依次切换" width="2200" height="1237">
+      <div class="cap">同一份大纲，换 <code>--style</code> 就换一套长相：pill / card / block / outline / mono（循环播放）</div>
+    </div>
+  </div>
+</header>
+
+<section id="styles">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">01</span><h2>换一种长相，不换内容</h2></div>
+    <p class="sec-sub">形状语法、配色、排布互相独立：三根轴随便转，120 种组合。点下面的按钮单独预览每种轴（其余两轴固定在示例取值）。</p>
+    <div class="rule"></div>
+
+    <div class="stage-wrap">
+      <div class="stage"><img id="stageImg" src="demo/style-pill.png" alt="思维导图风格预览" width="2200" height="1237"></div>
+      <div class="stage-cap"><span id="stageCap"><b>pill · 胶囊</b> · 海雾 · 双侧展开</span><span>点击下方切换</span></div>
+      <div class="controls">
+        <div class="row">
+          <div class="lbl">风格</div>
+          <div class="chips" data-axis="style">
+            <button class="chip active" data-val="pill">pill · 胶囊</button>
+            <button class="chip" data-val="card">card · 卡片</button>
+            <button class="chip" data-val="block">block · 色块</button>
+            <button class="chip" data-val="outline">outline · 线框</button>
+            <button class="chip" data-val="mono">mono · 单色</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">布局</div>
+          <div class="chips" data-axis="layout">
+            <button class="chip" data-val="two-sided">two-sided · 双侧</button>
+            <button class="chip" data-val="tree">tree · 树形</button>
+            <button class="chip" data-val="org">org · 组织</button>
+            <button class="chip" data-val="timeline">timeline · 时间线</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">配色</div>
+          <div class="chips" data-axis="theme">
+            <button class="chip" data-val="paper"><span class="dot" style="background:#D9483B"></span>paper · 纸白</button>
+            <button class="chip" data-val="ocean"><span class="dot" style="background:#1D6F94"></span>ocean · 海雾</button>
+            <button class="chip" data-val="forest"><span class="dot" style="background:#2F8F7B"></span>forest · 苔原</button>
+            <button class="chip" data-val="sunset"><span class="dot" style="background:#DE8A24"></span>sunset · 暖沙</button>
+            <button class="chip" data-val="ink"><span class="dot" style="background:#3A3A3A"></span>ink · 墨</button>
+            <button class="chip" data-val="graphite"><span class="dot" style="background:#4B5560"></span>graphite · 石墨</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="layouts">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">02</span><h2>四种布局，对应四种讲述方式</h2></div>
+    <p class="sec-sub">主题总览用 <code>two-sided</code>；清单/流程用 <code>tree</code>；分类体系用 <code>org</code>；并列栏目用 <code>timeline</code>。</p>
+    <div class="rule"></div>
+    <div class="grid-4">
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/layout-two-sided.png" alt="双侧布局"><figcaption class="meta"><span class="name">two-sided</span><span class="note">根居中，左右展开</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/layout-tree.png" alt="树形布局"><figcaption class="meta"><span class="name">tree</span><span class="note">根在左，向右展开</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/layout-org.png" alt="组织布局"><figcaption class="meta"><span class="name">org</span><span class="note">根在顶，向下分层</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/layout-timeline.png" alt="时间线布局"><figcaption class="meta"><span class="name">timeline</span><span class="note">并列栏目，各列向下</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="themes">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">03</span><h2>六套配色，按场合选</h2></div>
+    <p class="sec-sub">一张 deck 里只用一套色系。深色底只有 <code>graphite</code>，投屏/封面最稳。</p>
+    <div class="rule"></div>
+    <div class="grid-3">
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/theme-paper.png" alt="paper 纸白"><figcaption class="theme-meta"><span class="swatch" style="background:#D9483B"></span><span class="name">paper · 纸白</span><span class="note" style="margin-left:auto">默认</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/theme-ocean.png" alt="ocean 海雾"><figcaption class="theme-meta"><span class="swatch" style="background:#1D6F94"></span><span class="name">ocean · 海雾</span><span class="note" style="margin-left:auto">冷调</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/theme-forest.png" alt="forest 苔原"><figcaption class="theme-meta"><span class="swatch" style="background:#2F8F7B"></span><span class="name">forest · 苔原</span><span class="note" style="margin-left:auto">自然绿</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/theme-sunset.png" alt="sunset 暖沙"><figcaption class="theme-meta"><span class="swatch" style="background:#DE8A24"></span><span class="name">sunset · 暖沙</span><span class="note" style="margin-left:auto">柔和暖色</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/theme-ink.png" alt="ink 墨"><figcaption class="theme-meta"><span class="swatch" style="background:#3A3A3A"></span><span class="name">ink · 墨</span><span class="note" style="margin-left:auto">学术/印刷</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="demo/theme-graphite.png" alt="graphite 石墨"><figcaption class="theme-meta"><span class="swatch" style="background:#4B5560"></span><span class="name">graphite · 石墨</span><span class="note" style="margin-left:auto">深色底</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="pptx">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">04</span><h2>真的能进 PPT</h2></div>
+    <p class="sec-sub"><code>--formats pptx</code> 的每一页里，节点是圆角矩形/矩形形状，连线是自由曲线，阴影是 OOXML 原生 <code>outerShdw</code>——能改字、换色、挪位置，不是把 PNG 塞进幻灯片。</p>
+    <div class="rule"></div>
+    <div class="show-grid">
+      <figure class="card" style="margin:0"><img loading="lazy" src="showcase/07-card-ocean.png" alt="card · ocean 成品"><figcaption class="meta"><span class="name">card · ocean</span><span class="note">信息密度高、长文案好读</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="showcase/08-block-forest-org.png" alt="block · forest · org 成品"><figcaption class="meta"><span class="name">block · forest · org</span><span class="note">海报感、强对比</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="showcase/09-outline-ink-tree.png" alt="outline · ink · tree 成品"><figcaption class="meta"><span class="name">outline · ink · tree</span><span class="note">论文插图</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="showcase/10-mono-paper.png" alt="mono · paper 成品"><figcaption class="meta"><span class="name">mono · paper</span><span class="note">黑白印刷</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="showcase/11-card-ocean-timeline.png" alt="card · ocean · timeline 成品"><figcaption class="meta"><span class="name">card · ocean · timeline</span><span class="note">并列栏目</span></figcaption></figure>
+      <figure class="card" style="margin:0"><img loading="lazy" src="showcase/12-pill-graphite-timeline.png" alt="pill · graphite · timeline 成品"><figcaption class="meta"><span class="name">pill · graphite · timeline</span><span class="note">深色投屏</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">05</span><h2>三步用起来</h2></div>
+    <p class="sec-sub">纯本地运行，不联网、不随机，同一份输入每次得到同一张图。</p>
+    <div class="rule"></div>
+    <div class="install-grid">
+      <div class="code-card">
+        <div class="tabrow"><span>Quick start</span><button class="copy" data-copy="#code1">复制</button></div>
+        <pre id="code1"><span class="c"># 1. 取代码（当作 skill 用就放进 skills 目录）</span>
+git clone https://github.com/nofortnight/mindmap-skill.git
+<span class="c"># 当作 Claude Code / DeepSeek Harness 技能：</span>
+<span class="c">#   → ~/.claude/skills/mindmap 或 ~/.dsh/skills/mindmap</span>
+
+<span class="c"># 2. 装依赖（Pillow + python-pptx）</span>
+pip install -r requirements.txt
+
+<span class="c"># 3. 把大纲画成图（默认：pill · paper · two-sided）</span>
+python scripts/mindmap.py examples/pre-submit.md -o out/demo \
+  --style card --theme ocean --layout timeline \
+  --formats svg,png,pptx,html</pre>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><h3>写一份大纲</h3><p>Markdown 标题 + 列表、JSON 或缩进文本。一级 ≤ 8 字、叶子 ≤ 18 字最好看。</p></div></div>
+        <div class="step"><div class="n">2</div><div><h3>挑风格、布局、配色</h3><p><code>--style</code> 5 种 · <code>--layout</code> 4 种 · <code>--theme</code> 6 套，随便组合。</p></div></div>
+        <div class="step"><div class="n">3</div><div><h3>放进 PPT</h3><p>生成的 <code>.pptx</code> 直接打开复制整页粘贴；或 <code>insert_into_pptx.py --deck 目标.pptx --image out/demo.png</code> 一键插页。</p></div></div>
+        <div class="step"><div class="n">4</div><div><h3>让 AI 自动调用</h3><p>把整个目录放进 <code>~/.claude/skills/mindmap</code> 或 <code>~/.dsh/skills/mindmap</code>，说“画成思维导图”即可；入口说明见 <code>SKILL.md</code>。</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 张瑞珂 (Ruike Zhang) · MIT License</span>
+    <span><a href="https://github.com/nofortnight/mindmap-skill" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nofortnight/mindmap-skill#readme" target="_blank" rel="noopener">README</a> · <a href="https://github.com/nofortnight/mindmap-skill/releases" target="_blank" rel="noopener">Releases</a></span>
+  </div>
+</footer>
+
+<div class="lb" id="lb"><span class="x">×</span><img id="lbImg" src="" alt=""></div>
+
+<script>
+(function () {
+  // ---- Interactive stage ----
+  var labels = {
+    style: { pill: 'pill · 胶囊', card: 'card · 卡片', block: 'block · 色块', outline: 'outline · 线框', mono: 'mono · 单色' },
+    layout: { 'two-sided': '双侧展开', tree: '树形', org: '组织', timeline: '时间线' },
+    theme: { paper: '纸白', ocean: '海雾', forest: '苔原', sunset: '暖沙', ink: '墨', graphite: '石墨' }
+  };
+  var state = { style: 'pill', layout: 'two-sided', theme: 'ocean' };
+  var img = document.getElementById('stageImg');
+  var cap = document.getElementById('stageCap');
+  var presets = { style: 'style', layout: 'layout', theme: 'theme' };
+
+  function syncChips(style, layout, theme) {
+    document.querySelectorAll('.chips[data-axis]').forEach(function (group) {
+      var ax = group.getAttribute('data-axis');
+      var cur = ax === 'style' ? style : (ax === 'layout' ? layout : theme);
+      group.querySelectorAll('.chip').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-val') === cur);
+      });
+    });
+  }
+
+  function render(axis, val) {
+    // each single-axis preview fixes the other two axes to the preset values
+    var x = axis === 'style' ? val : 'card';
+    var l = axis === 'layout' ? val : 'two-sided';
+    var t = axis === 'theme' ? val : 'ocean';
+    state = { style: x, layout: l, theme: t };
+    img.src = 'demo/' + presets[axis] + '-' + val + '.png';
+    cap.innerHTML = '<b>' + labels.style[x] + '</b> · ' + labels.theme[t] + ' · ' + labels.layout[l];
+    syncChips(x, l, t);
+  }
+  syncChips(state.style, state.layout, state.theme);
+
+  document.querySelectorAll('.chips[data-axis]').forEach(function (group) {
+    var axis = group.getAttribute('data-axis');
+    group.addEventListener('click', function (e) {
+      var btn = e.target.closest('.chip');
+      if (!btn) return;
+      group.querySelectorAll('.chip').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      render(axis, btn.getAttribute('data-val'));
+    });
+  });
+
+  // ---- Copy buttons ----
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = document.querySelector(btn.getAttribute('data-copy'));
+      var text = pre.innerText.replace(/\u00a0/g, ' ');
+      navigator.clipboard.writeText(text).then(function () {
+        var old = btn.textContent; btn.textContent = '已复制 ✓';
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      }).catch(function () {});
+    });
+  });
+
+  // ---- Lightbox ----
+  var lb = document.getElementById('lb');
+  var lbImg = document.getElementById('lbImg');
+  document.querySelectorAll('.card img').forEach(function (im) {
+    im.addEventListener('click', function () {
+      lbImg.src = im.src; lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', function (e) {
+    if (e.target === lb || e.target.classList.contains('x')) lb.classList.remove('open');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') lb.classList.remove('open');
+  });
+})();
+</script>
+</body>
+</html>

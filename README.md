@@ -1,5 +1,89 @@
 # mindmap-skill
 
+**Outline → mind map as SVG / PNG / native editable PPTX / offline HTML.**
+Six colour themes × five visual styles × four layouts; pure local, deterministic, only Pillow + python-pptx.
+
+**[Live demo](https://nofortnight.github.io/mindmap-skill/)** · **[Releases](https://github.com/nofortnight/mindmap-skill/releases)** · [中文说明](#中文说明)
+
+![Five styles cycling on the same outline](docs/demo/styles.gif)
+
+## English
+
+### Why this one
+
+- **Real editable PPTX**: every node is a rounded rectangle / rectangle shape with editable text, connectors are freeform shapes, shadows are native OOXML `outerShdw` — not a screenshot dropped on a slide.
+- **One geometry, four outputs**: SVG (vector), PNG (high-res), native editable PPTX, and offline interactive HTML share the same layout, so they never drift apart.
+- **Aesthetic control, not randomness**: 5 node styles (pill / card / block / outline / mono) × 4 layouts (two-sided / tree / org / timeline) × 6 colour themes, freely combinable.
+- **Offline HTML**: the same SVG embedded with wheel zoom, drag to pan, double-click to reset — no CDN, no network.
+- **Deterministic**: same input → same picture, every time. Only Pillow + python-pptx.
+
+### Install
+
+```bash
+git clone https://github.com/nofortnight/mindmap-skill.git
+cd mindmap-skill
+pip install -r requirements.txt        # Pillow>=10, python-pptx>=0.6.23
+python scripts/mindmap.py --list-styles
+python scripts/mindmap.py --list-themes
+```
+
+**Use as an agent skill**: this directory *is* a skill (entry: [`SKILL.md`](SKILL.md)). Copy the whole directory to `~/.claude/skills/mindmap` (Claude Code) or `~/.dsh/skills/mindmap` (DeepSeek Harness) and it is picked up automatically. Or just run the CLI — no install of the skill is required.
+
+On Windows, run `set PYTHONIOENCODING=utf-8` first.
+
+### Quick start
+
+```bash
+# defaults: pill style + paper theme + two-sided layout
+python scripts/mindmap.py examples/pre-submit.md -o out/demo \
+       --canvas slide --kicker "MIND MAP / 01" --title "投稿前一页检查" \
+       --formats svg,png,pptx,html
+```
+
+Writes `out/demo.svg`, `out/demo.png`, `out/demo.pptx`, `out/demo.html` and prints node count, depth and canvas size.
+
+### Styles (`--style`)
+
+| Style | Look | Good for |
+|---|---|---|
+| `pill` (default) | dark root plate + coloured pills + light cards, soft shadows, orthogonal elbows (2.0 / 1.7 / 1.5 pt) | talks, first slide, general use |
+| `card` | near-white cards with a 4.6 pt coloured left bar; tinted level-1, pure white leaves | dense content, Notion/Linear-like, long labels |
+| `block` | all square corners; solid level-1 blocks, tinted children with 2 pt borders, no shadow | Swiss/Bauhaus poster feel, print, strong contrast |
+| `outline` | no fill, coloured strokes only, ink text; thin straight lines | paper figures for Word/LaTeX |
+| `mono` | greyscales + coloured left bar, colour only on the bar | black-and-white print, internal docs |
+
+### Layouts (`--layout`)
+
+| Layout | Look | Good for |
+|---|---|---|
+| `two-sided` (default) | root in the middle, branches on both sides | topic overview, paper framework, cover |
+| `tree` | root on the left, everything expands rightwards | checklists / processes, room for side notes |
+| `org` | root on top, hierarchy downwards | taxonomies, org / module structure |
+| `timeline` | root on top, level-1 branches as columns, each running downwards | parallel columns, stage lists |
+
+### Themes (`--theme`)
+
+`paper` (default) · `ocean` (cool blue) · `forest` (natural green) · `sunset` (warm sand) · `ink` (near-monochrome, academic/print) · `graphite` (dark, for projection/covers). Use one theme per deck.
+
+### More
+
+- [`docs/index.html`](docs/index.html) — interactive demo page (also at the live-demo link above)
+- [`docs/showcase/`](docs/showcase) — finished examples
+- [`references/style-gallery.md`](references/style-gallery.md) — sample sheets, selection guidance, known bad combinations
+- [`references/design-notes.md`](references/design-notes.md) — rationale for type sizes, spacing and connector weights
+- Insert into an existing deck: generated `.pptx` → copy the whole slide and paste; or `python scripts/insert_into_pptx.py --deck target.pptx --image out/demo.png --out new.pptx [--title "Title"]`
+
+### Known limits
+
+- `tree` with long leaves is the weakest combination (shrinks type, wastes left space); prefer short labels or `two-sided`.
+- Fonts fall back through HarmonyOS Sans SC → Microsoft YaHei → DengXian → SimHei (Windows) / PingFang (macOS) / Noto Sans CJK (Linux); missing fonts are never downloaded. PNG/SVG glyphs depend on system fonts.
+- PPTX generation is verified structurally, not rendered; export PNG if you want to see the result first.
+- On a fixed canvas (`--canvas slide|a4`), `--scale` above 1 overflows and clips; use values ≤ 1 (0.9 leaves room for header/footer).
+- Only `graphite` is dark; `mono` + `graphite` is not recommended.
+- Complex Markdown syntax, cross-level anchors and image nodes are not supported.
+
+## 中文说明
+
 从一份大纲（Markdown / JSON / 缩进文本）生成思维导图，**一次排版、四路输出**：
 矢量 **SVG**、高清 **PNG**、**原生可编辑 PPTX**（每个节点是真形状，不是截图）、离线交互 **HTML**。
 
@@ -19,6 +103,8 @@
 ## 安装
 
 ```bash
+git clone https://github.com/nofortnight/mindmap-skill.git
+cd mindmap-skill
 pip install -r requirements.txt      # Pillow>=10, python-pptx>=0.6.23
 python scripts/mindmap.py --list-styles
 python scripts/mindmap.py --list-themes
@@ -84,6 +170,7 @@ python scripts/mindmap.py examples/pre-submit.md -o out/demo \
 
 更多组合见 [`references/style-gallery.md`](references/style-gallery.md)（样张 + 选型 + 实测禁忌）
 与 [`references/design-notes.md`](references/design-notes.md)（字号/间距/连线取值依据）。
+在线演示页：[`docs/index.html`](docs/index.html)（GitHub Pages：<https://nofortnight.github.io/mindmap-skill/>）。
 
 ## 放进已有 PPT
 
@@ -105,7 +192,7 @@ python scripts/mindmap.py <input> [-o 前缀] [--layout L] [--theme T] [--style 
 - `--canvas slide`：960×540 pt（16:9，对应 PPT 一页），自动撑开层距铺满画布，不会缩成中间一条
 - `--canvas auto`：画布贴合内容（适合导出 SVG 插图进 Word/网页）；`a4`：A4 横版
 - `--header center`：页眉居中；`--formats`：任意组合，`html` 为离线交互视图
-- `--scale`：整体缩放系数（`0.9` 常用于给页眉页脚留白）
+- `--scale`：整体缩放系数（`0.9` 常用于给页眉页脚留白；固定画布上大于 1 会溢出裁切）
 
 常用组合：
 
@@ -148,7 +235,10 @@ scripts/mindmap.py          主程序：解析 → 排版 → 四种渲染
 scripts/insert_into_pptx.py 把 PNG 插进已有 deck
 examples/                   可直接跑的示例大纲
 references/                 设计依据、选型指南与样张图
+docs/index.html             在线演示页（GitHub Pages）
+docs/demo/                  演示页样张、风格切换 GIF
 docs/showcase/              README 用的成品图
+docs/social-preview.png     社交预览图（仓库 Settings 中上传）
 requirements.txt            Pillow + python-pptx
 ```
 
@@ -157,16 +247,10 @@ requirements.txt            Pillow + python-pptx
 - `tree` + 长叶子是最弱组合：会压小字号、左侧留白过多；优先短标签或改 `two-sided`。
 - 字体按 HarmonyOS Sans SC → 微软雅黑 → 等线 → 黑体（Windows）/ 苹方（macOS）/ Noto Sans CJK（Linux）顺序回退，缺失字体不会自动下载；PNG/SVG 的字形取决于系统字体。
 - 生成 PPTX 时只做结构回读校验，不渲染预览；要看效果先出 PNG。
+- 固定画布（`--canvas slide|a4`）下 `--scale` 大于 1 会溢出裁切，只建议用 ≤ 1。
 - 深色主题只有 `graphite`；`mono` + `graphite` 不建议（色条在深底上失去层级）。
 - 不解析复杂 Markdown 语法，也不支持跨层级的自由锚点/图片节点。
 
-## English
-
-Generate mind maps from an outline and export **SVG + PNG + native editable PPTX + offline interactive HTML** in one pass.
-Six colour themes × five node styles (`pill`, `card`, `block`, `outline`, `mono`) × four layouts (`two-sided`, `tree`, `org`, `timeline`) combine freely.
-The PPTX contains real shapes and freeform connectors with editable text, not a screenshot. Pure local, deterministic, only Pillow + python-pptx.
-See [`SKILL.md`](SKILL.md) for the skill entry point and [`references/style-gallery.md`](references/style-gallery.md) for the style/layout gallery.
-
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 张瑞珂 (Ruike Zhang)
